@@ -82,11 +82,11 @@ listens for power events even when registry queries succeed.
 
 ## Installation
 
-Version **1.3.3** fixes widgets freezing after an app update until `chronod`
-was restarted, and repairs Input Monitoring grants that macOS still shows as
-enabled but no longer applies after switching signed builds. It includes
-Sparkle in-app updates, the desktop widget, and a Liquid Glass icon on macOS 26
-and later.
+Version **1.3.4** makes notification threshold editing simpler: each threshold
+is edited in a single compact field, and clicking the ↑/=/↓/× symbol opens a
+direction menu. Threshold fields animate smoothly when their order changes. It
+includes Sparkle in-app updates, the desktop widget, and a Liquid Glass icon on
+macOS 26 and later.
 Both the app and DMG are signed with Developer ID and notarized by Apple;
 no Gatekeeper exception is normally needed.
 
