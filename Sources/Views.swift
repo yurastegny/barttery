@@ -593,6 +593,8 @@ private struct ThresholdEditor: View {
     let update: (BatteryNotificationRule) -> Void
     @State private var percentText = ""
     @State private var editingPercent = false
+    @State private var showsDirectionPicker = false
+    @State private var hoveringSymbol = false
 
     private var mode: Mode {
         guard rule.enabled else { return .none }
@@ -603,68 +605,109 @@ private struct ThresholdEditor: View {
         }
     }
 
-    var body: some View {
-        VStack(spacing: 5) {
-            Picker("Notification \(index + 1)", selection: Binding(
-                get: { mode },
-                set: { (selection: Mode) in
-                    var updated = rule
-                    updated.enabled = selection != .none
-                    updated.muted = false
-                    switch selection {
-                    case .below: updated.direction = .below
-                    case .above: updated.direction = .above
-                    case .equal: updated.direction = .equal
-                    case .none: break
-                    }
-                    update(updated)
-                }
-            )) {
-                Text("Above").tag(Mode.above)
-                Text("Equal").tag(Mode.equal)
-                Text("Below").tag(Mode.below)
-                Text("None").tag(Mode.none)
-            }
-            .pickerStyle(.menu)
-            .labelsHidden()
+    private var symbol: String { symbol(for: mode) }
 
-            if mode != .none {
-                HStack(spacing: 2) {
-                    if rule.percent != 100 || rule.direction == .equal {
-                        Text(rule.direction.symbol)
-                            .accessibilityHidden(true)
-                    }
-                    PercentTextField(
-                        text: Binding(
-                            get: { percentText },
-                            set: { text in
-                                if text.isEmpty {
-                                    percentText = ""
-                                } else if text.allSatisfy({ $0.isASCII && $0.isNumber }),
-                                          let percent = Int(text), (1...100).contains(percent) {
-                                    percentText = String(percent)
-                                    var updated = rule
-                                    updated.percent = percent
-                                    update(updated)
-                                }
-                            }
-                        ),
-                        isFocused: $editingPercent,
-                        label: "Percentage for notification \(index + 1)"
-                    )
-                    .frame(minWidth: 24)
-                    .frame(height: 18)
-                    Text("%").accessibilityHidden(true)
-                }
-                .font(.system(size: 15))
-                .foregroundColor(.black)
-                .padding(.horizontal, 5)
-                .padding(.vertical, 3)
-                .background(RoundedRectangle(cornerRadius: 5)
-                    .strokeBorder(editingPercent ? Color.accentColor : Color.secondary.opacity(0.5)))
-                .onAppear { percentText = String(rule.percent) }
-            }
+    private func select(_ selection: Mode) {
+        var updated = rule
+        updated.enabled = selection != .none
+        updated.muted = false
+        switch selection {
+        case .below: updated.direction = .below
+        case .above: updated.direction = .above
+        case .equal: updated.direction = .equal
+        case .none: break
         }
+        update(updated)
+    }
+
+    private func directionOption(_ selection: Mode) -> some View {
+        let optionSymbol = symbol(for: selection)
+        return Button {
+            select(selection)
+            showsDirectionPicker = false
+        } label: {
+            Text(optionSymbol)
+                .font(.system(size: 15))
+                .foregroundColor(.primary)
+                .frame(width: 32)
+                .padding(.vertical, 4)
+                .contentShape(Rectangle())
+                .background(
+                    RoundedRectangle(cornerRadius: 4)
+                        .fill(mode == selection ? Color.accentColor.opacity(0.15) : Color.clear)
+                )
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Notification type \(index + 1): \(optionSymbol)")
+    }
+
+    private func symbol(for selection: Mode) -> String {
+        switch selection {
+        case .above: return "↑"
+        case .equal: return "="
+        case .below: return "↓"
+        case .none: return "×"
+        }
+    }
+
+    var body: some View {
+        HStack(spacing: 3) {
+            Button {
+                showsDirectionPicker.toggle()
+            } label: {
+                Text(symbol)
+                    .font(.system(size: 15))
+                    .foregroundColor(rule.enabled ? .primary : .secondary)
+                    .frame(width: 18, height: 18)
+                    .background(RoundedRectangle(cornerRadius: 5)
+                        .fill(Color.primary.opacity(hoveringSymbol || showsDirectionPicker ? 0.18 : 0.1)))
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .onHover { hoveringSymbol = $0 }
+            .accessibilityLabel("Notification type \(index + 1)")
+            .popover(isPresented: $showsDirectionPicker, arrowEdge: .bottom) {
+                VStack(alignment: .leading, spacing: 2) {
+                    directionOption(.above)
+                    directionOption(.equal)
+                    directionOption(.below)
+                    Divider()
+                    directionOption(.none)
+                }
+                .padding(4)
+            }
+
+            PercentTextField(
+                text: Binding(
+                    get: { percentText },
+                    set: { text in
+                        if text.isEmpty {
+                            percentText = ""
+                        } else if text.allSatisfy({ $0.isASCII && $0.isNumber }),
+                                  let percent = Int(text), (1...100).contains(percent) {
+                            percentText = String(percent)
+                            var updated = rule
+                            updated.percent = percent
+                            update(updated)
+                        }
+                    }
+                ),
+                isFocused: $editingPercent,
+                label: "Percentage for notification \(index + 1)"
+            )
+            .frame(minWidth: 20)
+            .frame(height: 18)
+        }
+        .font(.system(size: 15))
+        .opacity(rule.enabled ? 1 : 0.45)
+        .padding(.leading, 4)
+        .padding(.vertical, 4)
+        .padding(.trailing, 5)
+        .background(RoundedRectangle(cornerRadius: 8)
+            .fill(Color.primary.opacity(0.06)))
+        .overlay(RoundedRectangle(cornerRadius: 8)
+            .strokeBorder(editingPercent ? Color.accentColor : Color.primary.opacity(0.25), lineWidth: 0.5))
+        .onAppear { percentText = String(rule.percent) }
         .controlSize(.small)
         .frame(maxWidth: .infinity)
         .onChange(of: rule) { newRule in
