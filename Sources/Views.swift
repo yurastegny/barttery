@@ -551,8 +551,9 @@ struct NotificationThresholdRow: View {
                 return lhs < rhs
             }
             if editing {
+                let orderedIndices = orderWhileTyping ?? sortedIndices
                 HStack(alignment: .top, spacing: 6) {
-                    ForEach(orderWhileTyping ?? sortedIndices, id: \.self) { index in
+                    ForEach(orderedIndices, id: \.self) { index in
                         ThresholdEditor(rule: rules[index], index: index,
                                         focusChanged: { focused in
                             orderWhileTyping = focused ? sortedIndices : nil
@@ -561,6 +562,7 @@ struct NotificationThresholdRow: View {
                         }
                     }
                 }
+                .animation(.spring(response: 0.28, dampingFraction: 0.85), value: orderedIndices)
             } else {
                 HStack(spacing: 6) {
                     ForEach(sortedIndices, id: \.self) { index in
@@ -657,7 +659,7 @@ private struct ThresholdEditor: View {
             } label: {
                 Text(symbol)
                     .font(.system(size: 15))
-                    .foregroundColor(rule.enabled ? .primary : .secondary)
+                    .foregroundColor(.primary)
                     .frame(width: 18, height: 18)
                     .background(RoundedRectangle(cornerRadius: 5)
                         .fill(Color.primary.opacity(hoveringSymbol || showsDirectionPicker ? 0.18 : 0.1)))
@@ -697,9 +699,9 @@ private struct ThresholdEditor: View {
             )
             .frame(minWidth: 20)
             .frame(height: 18)
+            .opacity(rule.enabled ? 1 : 0.45)
         }
         .font(.system(size: 15))
-        .opacity(rule.enabled ? 1 : 0.45)
         .padding(.leading, 4)
         .padding(.vertical, 4)
         .padding(.trailing, 5)
