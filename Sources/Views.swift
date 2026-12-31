@@ -681,7 +681,7 @@ private struct ThresholdEditor: View {
                 directionGlyph(for: mode)
                     .frame(width: 18, height: 18)
                     .background(RoundedRectangle(cornerRadius: 6)
-                        .fill(Color(hex: 0xBEC2CB))
+                        .fill(Color(hex: 0xC5C9D1))
                         .brightness(hoveringSymbol || showsDirectionPicker ? -0.06 : 0))
                     .contentShape(Rectangle())
             }
