@@ -6,6 +6,20 @@
         <description>Signed updates for Barttery.</description>
         <language>en</language>
         <item>
+            <title>1.3.5</title>
+            <pubDate>Thu, 31 Dec 2026 17:14:04 +0500</pubDate>
+            <sparkle:version>19</sparkle:version>
+            <sparkle:shortVersionString>1.3.5</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description sparkle:format="markdown"><![CDATA[- Notification threshold fields and percentage buttons now have the same height, so the layout stays aligned when you enter edit mode.
+- Threshold fields have a clear background and a lighter direction button. The equals and disable icons are centered in the field and the dropdown.
+
+Requires an Apple Silicon Mac with macOS 13 or later. Desktop widgets require macOS 14 or later.
+]]></description>
+            <enclosure url="https://github.com/yurastegny/barttery/releases/download/v1.3.5/Barttery-1.3.5.dmg" length="8952303" type="application/octet-stream" sparkle:edSignature="+kfOlOmc1XsDxmtvE0PR73U40AZf63WKAM2MKZ+rdn8yXlMJ1CYGz0hG/L0MCPyRcsqTqVZ/1Osfc+Q5zWHRCg=="/>
+        </item>
+        <item>
             <title>1.3.4</title>
             <pubDate>Fri, 25 Dec 2026 15:02:46 +0500</pubDate>
             <sparkle:version>18</sparkle:version>
