@@ -500,6 +500,8 @@ struct AirPodsRow: View {
 
 // MARK: - Notification threshold row
 
+private let notificationThresholdHeight: CGFloat = 22
+
 struct NotificationThresholdRow: View {
     let device: BatteryDevice
     let id: String
@@ -661,8 +663,9 @@ private struct ThresholdEditor: View {
                     .font(.system(size: 15))
                     .foregroundColor(.primary)
                     .frame(width: 18, height: 18)
-                    .background(RoundedRectangle(cornerRadius: 5)
-                        .fill(Color.primary.opacity(hoveringSymbol || showsDirectionPicker ? 0.18 : 0.1)))
+                    .background(RoundedRectangle(cornerRadius: 6)
+                        .fill(Color(hex: 0xBEC2CB))
+                        .brightness(hoveringSymbol || showsDirectionPicker ? -0.06 : 0))
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -702,11 +705,9 @@ private struct ThresholdEditor: View {
             .opacity(rule.enabled ? 1 : 0.45)
         }
         .font(.system(size: 15))
-        .padding(.leading, 4)
-        .padding(.vertical, 4)
+        .padding(.leading, 2)
         .padding(.trailing, 5)
-        .background(RoundedRectangle(cornerRadius: 8)
-            .fill(Color.primary.opacity(0.06)))
+        .frame(height: notificationThresholdHeight)
         .overlay(RoundedRectangle(cornerRadius: 8)
             .strokeBorder(editingPercent ? Color.accentColor : Color.primary.opacity(0.25), lineWidth: 0.5))
         .onAppear { percentText = String(rule.percent) }
@@ -833,7 +834,7 @@ struct ThresholdToggleButton: View {
             Text(label)
                 .font(.system(size: 15))
                 .foregroundColor(.primary)
-                .frame(width: 56, height: 22)
+                .frame(width: 56, height: notificationThresholdHeight)
         }
         .buttonStyle(ThresholdButtonStyle(enabled: enabled))
     }
