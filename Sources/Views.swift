@@ -591,6 +591,11 @@ private struct ThresholdEditor: View {
         case below, above, equal, none
     }
 
+    private static let equalIcon = Bundle.main.url(forResource: "ThresholdEqual", withExtension: "svg")
+        .flatMap { NSImage(contentsOf: $0) }
+    private static let disabledIcon = Bundle.main.url(forResource: "ThresholdDisabled", withExtension: "svg")
+        .flatMap { NSImage(contentsOf: $0) }
+
     let rule: BatteryNotificationRule
     let index: Int
     let focusChanged: (Bool) -> Void
@@ -608,8 +613,6 @@ private struct ThresholdEditor: View {
         case .equal: return .equal
         }
     }
-
-    private var symbol: String { symbol(for: mode) }
 
     private func select(_ selection: Mode) {
         var updated = rule
@@ -630,10 +633,8 @@ private struct ThresholdEditor: View {
             select(selection)
             showsDirectionPicker = false
         } label: {
-            Text(optionSymbol)
-                .font(.system(size: 15))
-                .foregroundColor(.primary)
-                .frame(width: 32)
+            directionGlyph(for: selection)
+                .frame(width: 32, height: 18)
                 .padding(.vertical, 4)
                 .contentShape(Rectangle())
                 .background(
@@ -654,14 +655,30 @@ private struct ThresholdEditor: View {
         }
     }
 
+    @ViewBuilder
+    private func directionGlyph(for selection: Mode) -> some View {
+        let icon: NSImage? = switch selection {
+        case .equal: Self.equalIcon
+        case .none: Self.disabledIcon
+        case .above, .below: nil
+        }
+        if let icon {
+            Image(nsImage: icon)
+                .renderingMode(.template)
+                .foregroundColor(.primary)
+        } else {
+            Text(symbol(for: selection))
+                .font(.system(size: 15))
+                .foregroundColor(.primary)
+        }
+    }
+
     var body: some View {
         HStack(spacing: 3) {
             Button {
                 showsDirectionPicker.toggle()
             } label: {
-                Text(symbol)
-                    .font(.system(size: 15))
-                    .foregroundColor(.primary)
+                directionGlyph(for: mode)
                     .frame(width: 18, height: 18)
                     .background(RoundedRectangle(cornerRadius: 6)
                         .fill(Color(hex: 0xBEC2CB))
